@@ -7,6 +7,7 @@ use App\Models\Pembayaran;
 use App\Models\Pemesanan;
 use App\Services\BookingExpirationService;
 use App\Services\BookingLifecycle;
+use App\Services\PersistentFiles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -93,6 +94,7 @@ class PembayaranController extends Controller
         $oldPath = null;
         $oldDisk = 'public';
         try {
+            PersistentFiles::save('private', $path);
             $saved = DB::transaction(function () use ($id_pemesanan, $request, $path, $pemesanan, &$oldPath, &$oldDisk) {
                 $booking = Pemesanan::where('id_user', Auth::id())->whereKey($id_pemesanan)->lockForUpdate()->firstOrFail();
                 $payment = Pembayaran::where('id_pemesanan', $booking->id_pemesanan)->lockForUpdate()->first();
@@ -121,16 +123,19 @@ class PembayaranController extends Controller
             });
         } catch (\Throwable $e) {
             Storage::disk('private')->delete($path);
+            PersistentFiles::forget('private', $path);
             throw $e;
         }
         if (! $saved) {
             Storage::disk('private')->delete($path);
+            PersistentFiles::forget('private', $path);
 
             return back()->with('error', __('flash.payment_status_invalid'));
         }
 
         if ($oldPath && $oldPath !== $path) {
             Storage::disk($oldDisk)->delete($oldPath);
+            PersistentFiles::forget($oldDisk, $oldPath);
         }
 
         return redirect()->route('wisatawan.pemesanan.detail', $pemesanan->id_pemesanan)

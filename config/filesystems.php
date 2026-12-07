@@ -28,6 +28,9 @@ return [
     |
     */
 
+    // Simpan salinan unggahan di database (untuk hosting yang disknya tidak permanen).
+    'persist_uploads' => (bool) env('PERSIST_UPLOADS', false),
+
     'disks' => [
 
         'private' => [

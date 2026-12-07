@@ -17,7 +17,7 @@ class TiketController extends Controller
         $galeriWisata = Galeri::wisata()
             ->latest()
             ->get()
-            ->filter(fn (Galeri $photo) => Storage::disk('public')->exists($photo->file)
+            ->filter(fn (Galeri $photo) => \App\Services\PersistentFiles::ensure('public', $photo->file)
                 && ! str_starts_with($photo->file, 'galeri/galeri-'))
             ->values();
 

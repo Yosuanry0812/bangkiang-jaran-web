@@ -6,6 +6,7 @@ use App\Helpers\ActivityLogger;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\MediaVariantController;
 use App\Models\Galeri;
+use App\Services\PersistentFiles;
 use App\Services\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -65,6 +66,8 @@ class GaleriController extends Controller
             $path = $file->storeAs('public/galeri', $filename);
             $pathDisplay = str_replace('public/', '', $path);
 
+            PersistentFiles::save('public', $pathDisplay);
+
             Galeri::create([
                 'file' => $pathDisplay,
                 'tipe' => $request->tipe,
@@ -88,6 +91,7 @@ class GaleriController extends Controller
         $galeri = Galeri::findOrFail($id);
         if ($galeri->file) {
             Storage::delete('public/'.$galeri->file);
+            PersistentFiles::forget('public', $galeri->file);
         }
         ActivityLogger::log('Hapus galeri', 'File: '.$galeri->file);
         $galeri->delete();

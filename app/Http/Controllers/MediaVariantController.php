@@ -19,7 +19,7 @@ class MediaVariantController extends Controller
         abort_if(str_contains($path, '..') || ! preg_match('#^galeri/[A-Za-z0-9._-]+\.(jpe?g|png|webp)$#i', $path), 404);
 
         $disk = Storage::disk('public');
-        abort_unless($disk->exists($path), 404);
+        abort_unless(\App\Services\PersistentFiles::ensure('public', $path), 404);
 
         $cache = "_variants/{$width}/{$path}.webp";
         if (! $disk->exists($cache) || $disk->lastModified($cache) < $disk->lastModified($path)) {

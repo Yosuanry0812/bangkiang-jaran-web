@@ -46,6 +46,22 @@ Route::get('/img/{width}/{path}', MediaVariantController::class)->where('width',
         Localization::class,
     ]);
 
+// Foto galeri asli: hanya sampai di sini bila berkasnya tidak ada di disk (dipulihkan dari database).
+Route::get('/storage/galeri/{name}', function (string $name) {
+    abort_unless(\App\Services\PersistentFiles::ensure('public', "galeri/{$name}"), 404);
+
+    return response()->file(\Illuminate\Support\Facades\Storage::disk('public')->path("galeri/{$name}"));
+})->where('name', '[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)')->name('media.original')
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        EnsureExplicitLogin::class,
+        ShareErrorsFromSession::class,
+        VerifyCsrfToken::class,
+        Localization::class,
+    ]);
+
 // ========== PUBLIC ROUTES ==========
 Route::middleware(RedirectPengelolaFromPublicPages::class)->group(function () {
     Route::get('/', [LandingController::class, 'index'])->name('landing');

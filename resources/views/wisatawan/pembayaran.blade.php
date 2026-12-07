@@ -182,7 +182,7 @@
                                            accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required
                                            class="font-sans bj-payment-file-input">
                                 </div>
-                                <p id="payment-file-help">{{ app()->getLocale() === 'en' ? 'Select a JPG, PNG, or PDF from your device. Maximum size: 5 MB.' : 'Pilih JPG, PNG, atau PDF dari perangkat Anda. Ukuran maksimal: 5 MB.' }}</p>
+                                <p id="payment-file-help">{{ app()->getLocale() === 'en' ? 'Select a JPG, PNG, or PDF from your device. Large photos are resized automatically; PDF maximum 4 MB.' : 'Pilih JPG, PNG, atau PDF dari perangkat Anda. Foto besar dikecilkan otomatis; PDF maksimal 4 MB.' }}</p>
                             </div>
 
                             <div class="bj-payment-upload relative border border-gray-200 rounded-2xl flex items-center justify-center overflow-hidden">
@@ -487,7 +487,9 @@
     const changePdfBtn  = document.getElementById('change-file-pdf');
     const removePdfBtn  = document.getElementById('remove-file-pdf');
 
-    const MAX_SIZE_MB   = 5;
+    const MAX_SIZE_MB   = 4;   // batas kiriman hosting sekitar 4,5 MB
+    const SHRINK_ABOVE  = 1.5 * 1024 * 1024;
+    let shrinking = false;
     const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
 
     const selectedFileLabel = document.getElementById('payment-selected-file');
@@ -531,6 +533,28 @@
         if (selectedFileLabel) selectedFileLabel.textContent = emptyFileLabel;
     }
 
+    // Sisi terpanjang maks 2000px, JPEG. Bila gagal, berkas asli dipakai.
+    async function shrinkImage(file) {
+        try {
+            const source = await createImageBitmap(file);
+            const scale = Math.min(1, 2000 / Math.max(source.width, source.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(source.width * scale);
+            canvas.height = Math.round(source.height * scale);
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#fff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(source, 0, 0, canvas.width, canvas.height);
+            source.close();
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+            if (!blob || blob.size >= file.size) return file;
+            return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+        } catch (error) {
+            return file;
+        }
+    }
+    fileInput?.form?.addEventListener('submit', event => { if (shrinking) event.preventDefault(); });
+
     function handleFiles(files) {
         if (!files || files.length === 0) { resetUpload(); return; }
         const file = files[0];
@@ -541,6 +565,22 @@
             : /\.pdf$/i.test(file.name) ? 'application/pdf' : '');
         if (!ALLOWED_TYPES.includes(fileType)) {
             showError('{{ __('messages.err_format') }}', '{{ __('messages.err_format_desc') }}');
+            return;
+        }
+        // Foto besar dikecilkan dulu di browser, lalu diproses ulang dengan hasilnya.
+        if (fileType.startsWith('image/') && file.size > SHRINK_ABOVE && !file.bjShrunk
+            && window.createImageBitmap && window.DataTransfer) {
+            shrinking = true;
+            showState('loading');
+            shrinkImage(file).then(result => {
+                shrinking = false;
+                if (fileInput.files[0] !== file) return;
+                result.bjShrunk = true;
+                const transfer = new DataTransfer();
+                transfer.items.add(result);
+                fileInput.files = transfer.files;
+                handleFiles(fileInput.files);
+            });
             return;
         }
         // Validate size

@@ -10,3 +10,7 @@
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
 graphify-out/graph.json merge=graphify
+
+# Skrip shell harus berakhiran LF
+*.sh text eol=lf
+scripts/hooks/pre-push text eol=lf

@@ -1,0 +1,26 @@
+name: Pemeriksaan keamanan berkala
+
+on:
+  schedule:
+    - cron: '0 1 * * 1' # Senin 09.00 WITA
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Audit paket PHP
+        run: composer audit --locked
+      - name: Audit paket JavaScript
+        if: always()
+        run: npm audit --audit-level=high

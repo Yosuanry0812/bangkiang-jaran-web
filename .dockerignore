@@ -46,6 +46,9 @@ public/storage
 storage/logs/*
 storage/app/**
 !storage/app/.gitignore
+# Foto galeri dan bukti bayar demo ikut ke image (disk hosting gratis tidak permanen)
+!storage/app/public/galeri/**
+!storage/app/private/bukti/**
 bootstrap/cache/**
 !bootstrap/cache/.gitignore
 storage/framework/cache/*

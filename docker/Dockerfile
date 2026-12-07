@@ -15,11 +15,15 @@ WORKDIR /var/www/html
 # php:8.3-apache (trixie) purges build deps; reinstall the -dev packages needed
 # by docker-php-ext-install (gd, mbstring/oniguruma, zip, intl)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        git unzip libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libxml2-dev libicu-dev libonig-dev zlib1g-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+        git unzip libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libwebp-dev libxml2-dev libicu-dev libonig-dev zlib1g-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring zip gd exif intl opcache \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
+
+# Batas unggah mengikuti validasi aplikasi (galeri 50 MB/foto, bukti bayar 5 MB)
+RUN { echo 'upload_max_filesize=50M'; echo 'post_max_size=210M'; echo 'memory_limit=256M'; echo 'expose_php=Off'; } \
+    > /usr/local/etc/php/conf.d/app.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -27,8 +31,8 @@ COPY . .
 COPY --from=assets /app/public/build public/build
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && mkdir -p public/storage
+    && (php artisan media:warm $(cd storage/app/public && ls galeri/*) || echo "varian foto dibuat saat diakses") \
+    && chown -R www-data:www-data storage bootstrap/cache
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \

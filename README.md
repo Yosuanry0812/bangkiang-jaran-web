@@ -1091,7 +1091,7 @@ Jadwal aktif pada `routes/console.php`: `pemesanan:expire` setiap menit dan `tik
 
 ### 21.5 Docker
 
-`docker/Dockerfile` memakai build aset Node 24 dan runtime PHP 8.3 Apache dengan Composer/ekstensi terkait. Entrypoint membuat storage link, menjalankan migrasi `--force`, lalu cache konfigurasi/route/view.
+`Dockerfile` (folder utama) memakai build aset Node 24 dan runtime PHP 8.3 Apache dengan Composer/ekstensi terkait. Entrypoint membuat storage link, menjalankan migrasi `--force`, lalu cache konfigurasi/route/view.
 
 Karena startup menjalankan migrasi, tinjau efeknya dan arahkan hanya ke database yang disiapkan. Build/run Docker belum diuji dalam sesi ini; keberadaan Dockerfile bukan bukti image lolos pada mesin pengguna.
 

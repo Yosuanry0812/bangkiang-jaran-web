@@ -38,7 +38,14 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
+# Batasi proses Apache dan cache PHP agar muat di instance 256 MB
+RUN { echo 'StartServers 1'; echo 'MinSpareServers 1'; echo 'MaxSpareServers 2'; echo 'MaxRequestWorkers 4'; \
+      echo 'MaxConnectionsPerChild 300'; echo 'KeepAlive Off'; } > /etc/apache2/conf-enabled/zz-hemat-memori.conf \
+    && { echo 'opcache.memory_consumption=64'; echo 'opcache.interned_strings_buffer=8'; } \
+    > /usr/local/etc/php/conf.d/opcache-hemat.ini
+
 COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
+EXPOSE 80
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["apache2-foreground"]

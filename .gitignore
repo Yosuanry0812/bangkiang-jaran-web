@@ -1,43 +1,65 @@
-/node_modules
-/public/build
+# Dependensi dan hasil build
+/vendor/
+/node_modules/
+/public/build/
 /public/hot
 /public/storage
-/storage/*.key
-/vendor
-# Local environment and credentials; keep the installation template.
+/composer.phar
+pnpm-lock.yaml
+yarn.lock
+
+# Rahasia dan konfigurasi lokal (hanya contoh yang ikut)
 .env
 .env.*
 *.env
-.env.vault
 !.env.example
+auth.json
 *.pem
 *.key
 *.p12
 *.pfx
 *.keystore
-.phpunit.result.cache
-Homestead.json
-Homestead.yaml
-auth.json
-npm-debug.log
-yarn-error.log
-/.fleet
-/.idea
-/.vscode
+.vercel/
 
+# Database, dump, cadangan
+*.sql
+*.sqlite*
+*.db
+*.db-*
 /backups/
 
-# Local AI coding tools, instructions, skills, and knowledge graphs.
+# Unggahan pengguna (bukti bayar) tidak pernah masuk repository
+/storage/app/private/bukti/
+
+# Dokumen dan catatan internal
+/doc/
+/docs/
+graphify-out/
+.graphifyignore
+.hooks/
+
+# Alat bantu demo di komputer pengembang
+/start-demo.bat
+/uji-scan-qr.bat
+/scripts/get-tunnel-url.ps1
+/check_users.php
+/Homestead.*
+
+# Alat AI dan instruksinya
 .agents/
 .agent/
 .codex/
 .claude/
+.claude.json
 .cursor/
 .windsurf/
 .opencode/
 .agentty/
 .cline/
 .roo/
+.mcp/
+.mcp.json
+.aider*
 AGENTS.md
 AGENTS.override.md
 CLAUDE.md
@@ -48,54 +70,30 @@ skill.md
 skills-lock.json
 opencode.json
 opencode.jsonc
-.mcp.json
-.mcp/
-.claude.json
 .cursorrules
 .cursorignore
 .windsurfrules
 .roorules
-.aider*
-graphify-out/
 /.github/copilot-instructions.md
 /.github/instructions/
 /.github/prompts/
 /.github/agents/
 
-# Personal state, agent guidance, and internal handoff notes.
-/doc/
-/docs/REDESIGN_HANDOFF.md
-/docs/antislop.md
-/docs/redesign/
-/composer.phar
-/check_users.php
-
-# Local databases, exports, and temporary/test artifacts.
-*.sql
-!database/bangkiang_jaran.sql
-*.sqlite
-*.sqlite-*
-*.sqlite3
-*.sqlite3-*
-*.db
-*.db-*
+# Editor, log, berkas sementara, hasil tes
+/.idea/
+/.vscode/
+/.fleet/
+.DS_Store
+Thumbs.db
 *.log
 *.bak
 *.tmp
 *.swp
 *.swo
-.DS_Store
-Thumbs.db
-.coverage
-.coverage.*
+*.zip
+.phpunit.result.cache
 .phpunit.cache/
+.coverage*
 /coverage/
 /test-results/
 /playwright-report/
-
-# Local AI Security Audit Skill
-/.agents/skills/security-audit/
-/.claude/skills/security-audit
-
-# Proyek memakai npm (package-lock.json); lockfile pnpm tidak dipakai
-pnpm-lock.yaml

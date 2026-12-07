@@ -57,3 +57,5 @@ storage/framework/views/*
 .idea
 .vscode
 *.log
+
+.vercel

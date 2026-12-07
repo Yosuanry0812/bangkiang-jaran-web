@@ -2,22 +2,27 @@
 set -e
 cd /var/www/html
 
-# Storage symlink (galeri, bukti bayar) — idempotent
-[ -L public/storage ] || php artisan storage:link
+STORAGE="${LARAVEL_STORAGE_PATH:-/var/www/html/storage}"
+php docker/prepare-storage.php || true
 
-# Migrate — idempotent, aman dijalankan tiap boot
-php artisan migrate --force
+# Storage symlink (galeri, bukti bayar), dibuat bila belum ada
+[ -L public/storage ] || php artisan storage:link || true
 
-# Cache produksi
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+# Migrate (idempotent). Gagal tidak menghentikan web.
+php artisan migrate --force || echo "migrasi gagal, periksa koneksi database"
+
+# Cache produksi (ditulis ke /tmp, lihat variabel APP_*_CACHE di Dockerfile)
+php artisan config:cache || true
+php artisan route:cache || true
+php artisan view:cache || true
 
 # Sebagian hosting mengirim nomor port lewat PORT; bawaan 80
-sed -ri "s/^Listen [0-9]+/Listen ${PORT:-80}/" /etc/apache2/ports.conf
-sed -ri "s/<VirtualHost [*]:[0-9]+>/<VirtualHost *:${PORT:-80}>/" /etc/apache2/sites-available/000-default.conf
+sed -ri "s/^Listen [0-9]+/Listen ${PORT:-80}/" /etc/apache2/ports.conf 2>/dev/null || true
+sed -ri "s/<VirtualHost [*]:[0-9]+>/<VirtualHost *:${PORT:-80}>/" /etc/apache2/sites-available/000-default.conf 2>/dev/null || true
 
-chown -R www-data:www-data storage bootstrap/cache
+chown -R www-data:www-data "$STORAGE" 2>/dev/null || true
+# Bila chown tidak diizinkan hosting, tetap pastikan proses web bisa menulis
+runuser -u www-data -- test -w "$STORAGE/framework/views" 2>/dev/null || chmod -R a+rwX "$STORAGE" || true
 
 # Satu proses latar bergantian (hemat memori untuk hosting kecil): kirim antrean email
 # tiap ~20 detik, jalankan penjadwal (pesanan kedaluwarsa) sekali per menit.

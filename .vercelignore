@@ -1,0 +1,26 @@
+# Rahasia dan berkas lokal tidak boleh ikut terunggah ke Vercel
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+backups
+doc
+graphify-out
+.agents
+.claude
+.codex
+.agentty
+*.log
+storage/logs
+storage/app/*
+!storage/app/public
+!storage/app/private
+storage/app/public/_variants
+tests

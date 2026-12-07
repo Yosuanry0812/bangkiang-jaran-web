@@ -44,6 +44,18 @@ RUN { echo 'StartServers 1'; echo 'MinSpareServers 1'; echo 'MaxSpareServers 2';
     && { echo 'opcache.memory_consumption=64'; echo 'opcache.interned_strings_buffer=8'; } \
     > /usr/local/etc/php/conf.d/opcache-hemat.ini
 
+# Semua berkas yang ditulis aplikasi diarahkan ke /tmp (folder aplikasi bisa read-only,
+# mis. di Vercel). Diatur setelah build agar varian foto tetap tersimpan di image.
+ENV LARAVEL_STORAGE_PATH=/tmp/storage
+ENV APP_PACKAGES_CACHE=/tmp/storage/bootstrap/packages.php
+ENV APP_SERVICES_CACHE=/tmp/storage/bootstrap/services.php
+ENV APP_CONFIG_CACHE=/tmp/storage/bootstrap/config.php
+ENV APP_ROUTES_CACHE=/tmp/storage/bootstrap/routes.php
+ENV APP_EVENTS_CACHE=/tmp/storage/bootstrap/events.php
+RUN chmod -R a+rX /var/www/html
+RUN rm -rf public/storage && ln -s /tmp/storage/app/public public/storage \
+    && echo 'auto_prepend_file=/var/www/html/docker/prepare-storage.php' > /usr/local/etc/php/conf.d/storage.ini
+
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 EXPOSE 80

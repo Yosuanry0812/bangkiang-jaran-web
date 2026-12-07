@@ -166,7 +166,7 @@
 
                 {{-- Notifikasi: polling dan status berasal dari server --}}
                 <div class="relative" x-data="notifikasi()" @keydown.escape.stop="open = false; $refs.notificationToggle.focus()">
-                    <button x-ref="notificationToggle" @click="open = !open" :aria-expanded="open" aria-controls="admin-notifications" :aria-label="@json(__('ui.notif_aria')).replace(':count', count)" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <button x-ref="notificationToggle" @click="open = !open" :aria-expanded="open" aria-controls="admin-notifications" :aria-label="@js(__('ui.notif_aria')).replace(':count', count)" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100">
                         <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
                         <span x-show="count > 0" x-cloak class="absolute top-0 right-0 min-w-[17px] h-[17px] px-1 rounded-full bg-[#a96829] text-white text-[10px] font-semibold flex items-center justify-center" x-text="count"></span>
                     </button>
@@ -174,7 +174,7 @@
                         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
                         class="admin-notification-panel absolute right-0 mt-3 z-50">
-                        <div class="admin-notification-head"><div><strong>{{ __('panel.notifikasi_f8c0') }}</strong><p x-text="loading ? @json(__('ui.notif_loading')) : @json(__('ui.notif_count')).replace(':count', count)"></p></div><a href="{{ route('pengelola.verifikasi.index') }}">{{ __('panel.lihat_semua_0642') }}</a></div>
+                        <div class="admin-notification-head"><div><strong>{{ __('panel.notifikasi_f8c0') }}</strong><p x-text="loading ? @js(__('ui.notif_loading')) : @js(__('ui.notif_count')).replace(':count', count)"></p></div><a href="{{ route('pengelola.verifikasi.index') }}">{{ __('panel.lihat_semua_0642') }}</a></div>
                         <div x-show="failed" class="px-5 py-4" role="status"><p class="admin-note">{{ __('panel.pemberitahuan_belum_dapat_di_4358') }}</p><button type="button" @click="load()" class="admin-text-action">{{ __('panel.coba_lagi_c152') }}</button></div>
                         <template x-if="verifikasi.length">
                             <div class="admin-notification-group"><p class="admin-notification-label"><span class="material-symbols-outlined" aria-hidden="true">pending_actions</span>{{ __('panel.menunggu_verifikasi_ca58') }} <span class="admin-count" x-text="verifikasi.length"></span></p>

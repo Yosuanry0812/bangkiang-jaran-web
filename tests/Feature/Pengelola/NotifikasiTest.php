@@ -19,7 +19,7 @@ class NotifikasiTest extends TestCase
             'name' => 'Pengelola Test',
             'username' => 'pengelola_test',
             'email' => 'pengelola_test@example.com',
-            'password' => bcrypt('Password123'),
+            'password' => bcrypt('SandiUji-2026'),
             'role' => 'pengelola',
             'email_verified_at' => now(),
         ]);
@@ -27,7 +27,7 @@ class NotifikasiTest extends TestCase
             'name' => 'Wisatawan Test',
             'username' => 'wisatawan_test',
             'email' => 'wisatawan_test@example.com',
-            'password' => bcrypt('Password123'),
+            'password' => bcrypt('SandiUji-2026'),
             'role' => 'wisatawan',
             'email_verified_at' => now(),
         ]);
@@ -81,7 +81,7 @@ class NotifikasiTest extends TestCase
             'name' => 'Pengelola Test',
             'username' => 'pengelola_test',
             'email' => 'pengelola_test@example.com',
-            'password' => bcrypt('Password123'),
+            'password' => bcrypt('SandiUji-2026'),
             'role' => 'pengelola',
             'email_verified_at' => now(),
         ]);
@@ -89,7 +89,7 @@ class NotifikasiTest extends TestCase
             'name' => 'Wisatawan Test',
             'username' => 'wisatawan_test',
             'email' => 'wisatawan_test@example.com',
-            'password' => bcrypt('Password123'),
+            'password' => bcrypt('SandiUji-2026'),
             'role' => 'wisatawan',
             'email_verified_at' => now(),
         ]);

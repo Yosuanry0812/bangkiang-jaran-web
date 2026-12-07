@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * PERINGATAN: data pada tabel-tabel itu DIGANTI total (bukan digabung).
  * Snapshot tidak berisi password/token/google_id/IP. Semua akun diberi password demo
- * dari env SNAPSHOT_USER_PASSWORD (default: Password123). Ganti sebelum dipakai publik.
+ * dari env SNAPSHOT_USER_PASSWORD. Bila kosong dibuat acak.
  * File upload (bukti bayar, foto galeri) di storage tidak ikut; hanya path-nya yang tercatat.
  *
  * Jalankan: php artisan migrate && php artisan db:seed --class=BookingSnapshotSeeder
@@ -40,9 +40,8 @@ class BookingSnapshotSeeder extends Seeder
     {
         $path = database_path('seeders/data/booking-snapshot.json');
         $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-        // Di luar local/testing tanpa SNAPSHOT_USER_PASSWORD, akun diberi password acak (pakai lupa password).
-        $password = Hash::make(env('SNAPSHOT_USER_PASSWORD')
-            ?: (app()->environment('local', 'testing') ? 'Password123' : \Illuminate\Support\Str::random(40)));
+        // Tanpa SNAPSHOT_USER_PASSWORD akun diberi password acak.
+        $password = Hash::make(env('SNAPSHOT_USER_PASSWORD') ?: IlluminateSupportStr::random(40));
 
         Schema::disableForeignKeyConstraints();
         try {

@@ -20,7 +20,7 @@ class ScanTiketTest extends TestCase
             'name' => 'Pengelola Test',
             'username' => 'pengelola_test',
             'email' => 'pengelola_test@example.com',
-            'password' => bcrypt('Password123'),
+            'password' => bcrypt('SandiUji-2026'),
             'role' => 'pengelola',
             'email_verified_at' => now(),
         ]);

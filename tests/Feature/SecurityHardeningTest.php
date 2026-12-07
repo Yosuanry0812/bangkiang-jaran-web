@@ -89,7 +89,7 @@ class SecurityHardeningTest extends TestCase
         (new DatabaseSeeder())->run();
 
         $admin = User::where('email', 'pengelola@bangkiangjaran.com')->firstOrFail();
-        foreach (['password', 'Password123', 'pengelola123', 'admin123'] as $guess) {
+        foreach (['password', 'pengelola123', 'admin123', '12345678'] as $guess) {
             $this->assertFalse(Hash::check($guess, $admin->password));
         }
 

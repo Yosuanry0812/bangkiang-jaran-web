@@ -168,11 +168,11 @@ class ProfileTest extends TestCase
             'password' => null, 'google_id' => 'google-password', 'registration_method' => 'google', 'email_verification_method' => 'google',
         ]);
         $this->actingAs($user)->post('/profile/set-password', [
-            'password' => 'MyNewPassword123', 'password_confirmation' => 'MyNewPassword123',
+            'password' => 'MyNewSandiUji-2026', 'password_confirmation' => 'MyNewSandiUji-2026',
         ])->assertSessionHasNoErrors();
         $this->post('/logout');
         Auth::forgetGuards();
-        $this->post('/login', ['login' => $user->username, 'password' => 'MyNewPassword123'])->assertSessionHasNoErrors();
+        $this->post('/login', ['login' => $user->username, 'password' => 'MyNewSandiUji-2026'])->assertSessionHasNoErrors();
         $this->assertAuthenticatedAs($user);
         $user->refresh();
         $this->assertSame('google', $user->registration_method);

@@ -36,7 +36,7 @@ Buka http://127.0.0.1:8000.
 
 ### Akun pengelola
 
-Seeder membuat `pengelola@bangkiangjaran.com`. Isi `SEED_ADMIN_PASSWORD` di environment sebelum seeding. Di luar environment `local`, tanpa variabel itu passwordnya acak (atur lewat "Lupa password").
+Seeder membuat `pengelola@bangkiangjaran.com` dan `wisatawan@demo.com`. Isi `SEED_ADMIN_PASSWORD` dan `SEED_VISITOR_PASSWORD` di `.env` sebelum seeding. Tanpa variabel itu passwordnya acak.
 
 ## Konfigurasi penting (`.env`)
 

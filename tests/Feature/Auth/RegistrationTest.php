@@ -27,7 +27,7 @@ class RegistrationTest extends TestCase
     {
         return array_merge([
             'username' => 'testuser', 'email' => 'test@example.com',
-            'password' => 'Password123', 'password_confirmation' => 'Password123',
+            'password' => 'SandiUji-2026', 'password_confirmation' => 'SandiUji-2026',
         ], $overrides);
     }
 
@@ -48,11 +48,11 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseCount('users', 0);
         Mail::assertSent(RegistrationOtpMail::class, fn ($mail) => $mail->hasTo('test@example.com') && preg_match('/^[0-9]{6}$/', $mail->code));
         $pending = app(RegistrationOtp::class)->pending(request());
-        $this->assertTrue(Hash::check('Password123', $pending['password']));
+        $this->assertTrue(Hash::check('SandiUji-2026', $pending['password']));
         $this->assertTrue(Hash::check($this->code(), $pending['code_hash']));
         $cached = Cache::get('registration:'.session(RegistrationOtp::SESSION_KEY));
         $this->assertStringNotContainsString('test@example.com', $cached);
-        $this->assertStringNotContainsString('Password123', $cached);
+        $this->assertStringNotContainsString('SandiUji-2026', $cached);
         $this->get('/register/otp')->assertOk()->assertSee('test@example.com')->assertDontSee($this->code());
         $this->get('/wisatawan/pemesanan')->assertRedirect('/login');
     }
@@ -66,7 +66,7 @@ class RegistrationTest extends TestCase
         $id = session(RegistrationOtp::SESSION_KEY);
         $this->post('/register/otp', ['otp' => $code])->assertRedirect(route('redirect.after.login'));
         $user = User::firstOrFail();
-        $this->assertTrue(Hash::check('Password123', $user->password));
+        $this->assertTrue(Hash::check('SandiUji-2026', $user->password));
         $this->assertSame('testuser', $user->username);
         $this->assertSame('wisatawan', $user->role);
         $this->assertSame('email', $user->registration_method);

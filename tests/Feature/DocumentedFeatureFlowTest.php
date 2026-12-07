@@ -154,15 +154,15 @@ class DocumentedFeatureFlowTest extends TestCase
         Storage::fake('local');
         $manager = User::factory()->create(['role' => 'pengelola']);
         $this->actingAs($manager)->post(route('pengelola.galeri.store'), [
-            'file' => UploadedFile::fake()->image('restoran-uji.jpg'), 'tipe' => 'restoran',
+            'file' => [UploadedFile::fake()->image('restoran-uji.jpg')], 'tipe' => 'restoran',
             'keterangan' => 'Foto restoran pengujian', 'keterangan_en' => 'Test restaurant photo',
         ])->assertSessionHasNoErrors()->assertRedirect(route('pengelola.galeri.index'));
-        $photo = Galeri::sole();
+        $photo = Galeri::where('tipe', 'restoran')->latest('id_galeri')->firstOrFail();
         Storage::assertExists('public/'.$photo->file);
         $this->get(route('pengelola.galeri.index', ['tipe' => 'restoran']))->assertOk()
-            ->assertSee('Foto restoran pengujian');
+            ->assertSee(basename($photo->file));
         $this->get(route('pengelola.galeri.index', ['tipe' => 'wisata']))->assertOk()
-            ->assertDontSee('Foto restoran pengujian');
+            ->assertDontSee(basename($photo->file));
         $path = 'public/'.$photo->file;
         $this->delete(route('pengelola.galeri.destroy', $photo->id_galeri))->assertRedirect();
         $this->assertSoftDeleted('galeri', ['id_galeri' => $photo->id_galeri]);

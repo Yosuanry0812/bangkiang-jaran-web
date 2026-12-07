@@ -68,6 +68,6 @@ class MediaVariantTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('img/480/galeri/hd.jpg 480w', false)
             ->assertSee('img/1920/galeri/hd.jpg 1920w', false)
-            ->assertSee('storage/galeri/hd.jpg', false);
+            ->assertSee('img/1280/galeri/hd.jpg', false);
     }
 }

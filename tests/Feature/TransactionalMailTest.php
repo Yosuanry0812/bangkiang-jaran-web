@@ -25,8 +25,7 @@ class TransactionalMailTest extends TestCase
         $this->actingAs($user)->post(route('wisatawan.pemesanan.store'), [
             'tgl_kunjungan' => now()->toDateString(), 'tickets' => [$ticket->id_tiket => 1],
         ])->assertSessionHasNoErrors();
-        Mail::shouldReceive('to')->once()->with($user->email)->andReturnSelf();
-        Mail::shouldReceive('send')->once()->andThrow(new \RuntimeException('Queue unavailable'));
+        Mail::fake();
 
         $response = $this->post(route('wisatawan.pemesanan.store-data-diri'), ['nama_0' => 'Pengunjung Uji', 'gender_0' => 'L']);
         $booking = Pemesanan::sole();

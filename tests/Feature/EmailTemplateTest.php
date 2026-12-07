@@ -28,7 +28,8 @@ class EmailTemplateTest extends TestCase
         $this->assertStringContainsString('Selamat datang, Ayu', view('emails.welcome', ['user' => $user])->render());
 
         foreach (['pemesanan-berhasil', 'pembayaran-valid', 'pembayaran-ditolak'] as $template) {
-            $html = view('emails.'.$template, ['pemesanan' => $booking])->render();
+            $message = new class { public function embedData(...$args): string { return 'cid:test'; } };
+            $html = view('emails.'.$template, ['pemesanan' => $booking, 'message' => $message])->render();
             $this->assertStringContainsString('BJ-EMAIL-001', $html);
             $this->assertStringContainsString('Bangkiang Jaran', $html);
         }

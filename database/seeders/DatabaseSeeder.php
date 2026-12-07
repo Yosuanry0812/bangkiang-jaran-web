@@ -5,11 +5,27 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
+    /** Password bawaan hanya untuk local/testing; di server lain wajib dari environment atau acak. */
+    private function demoPassword(string $variable, string $localDefault, string $email): string
+    {
+        // Akun yang sudah ada tidak pernah ditimpa passwordnya.
+        $existing = DB::table('users')->where('email', $email)->value('password');
+        if ($existing) {
+            return $existing;
+        }
+
+        return Hash::make(env($variable)
+            ?: (app()->environment('local', 'testing') ? $localDefault : Str::random(40)));
+    }
+
     public function run()
     {
+        $emails = ['pengelola@bangkiangjaran.com', 'wisatawan@demo.com'];
+
         // ========== AKUN DEMO ==========
         DB::table('users')->updateOrInsert(
             ['email' => 'pengelola@bangkiangjaran.com'],
@@ -17,7 +33,7 @@ class DatabaseSeeder extends Seeder
                 'name'              => 'Pengelola Bangkiang Jaran',
                 'username'          => 'pengelola',
                 'phone'             => '081234567890',
-                'password'          => Hash::make('Password123'),
+                'password'          => $this->demoPassword('SEED_ADMIN_PASSWORD', 'Password123', $emails[0]),
                 'role'              => 'pengelola',
                 'email_verified_at' => now(),
                 'last_login_at'     => now()->subHours(2),
@@ -34,7 +50,7 @@ class DatabaseSeeder extends Seeder
                 'name'              => 'Wisatawan Demo',
                 'username'          => 'wisatawan',
                 'phone'             => '081234567891',
-                'password'          => Hash::make('Password123'),
+                'password'          => $this->demoPassword('SEED_VISITOR_PASSWORD', 'Password123', $emails[1]),
                 'role'              => 'wisatawan',
                 'email_verified_at' => now(),
                 'last_login_at'     => now()->subDay(),

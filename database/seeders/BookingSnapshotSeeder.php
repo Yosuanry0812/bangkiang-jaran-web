@@ -40,7 +40,9 @@ class BookingSnapshotSeeder extends Seeder
     {
         $path = database_path('seeders/data/booking-snapshot.json');
         $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-        $password = Hash::make(env('SNAPSHOT_USER_PASSWORD', 'Password123'));
+        // Di luar local/testing tanpa SNAPSHOT_USER_PASSWORD, akun diberi password acak (pakai lupa password).
+        $password = Hash::make(env('SNAPSHOT_USER_PASSWORD')
+            ?: (app()->environment('local', 'testing') ? 'Password123' : \Illuminate\Support\Str::random(40)));
 
         Schema::disableForeignKeyConstraints();
         try {

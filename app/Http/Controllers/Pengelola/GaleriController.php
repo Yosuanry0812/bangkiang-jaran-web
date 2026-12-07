@@ -10,6 +10,7 @@ use App\Services\PersistentFiles;
 use App\Services\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class GaleriController extends Controller
 {
@@ -62,7 +63,8 @@ class GaleriController extends Controller
         @set_time_limit(600);
 
         foreach ($files as $i => $file) {
-            $filename = 'galeri_'.uniqid().'.'.strtolower($file->getClientOriginalExtension());
+            // Ekstensi ditentukan dari isi berkas, bukan dari nama kiriman pengguna.
+            $filename = 'galeri_'.Str::random(32).'.'.($file->getMimeType() === 'image/png' ? 'png' : 'jpg');
             $path = $file->storeAs('public/galeri', $filename);
             $pathDisplay = str_replace('public/', '', $path);
 

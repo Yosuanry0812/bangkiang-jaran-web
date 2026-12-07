@@ -86,6 +86,7 @@ class ProfileController extends Controller
                 'phone' => null, 'google_id' => null, 'remember_token' => null,
             ])->save();
             $user->tokens()->delete();
+            \App\Services\UserSessions::revokeOthers($user);
             $user->delete();
         });
 

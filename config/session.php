@@ -31,7 +31,8 @@ return [
     |
     */
 
-    'lifetime' => env('SESSION_LIFETIME', 120),
+    // Dibatasi maksimal 24 jam; "Ingat saya" memakai cookie remember tersendiri (30 hari).
+    'lifetime' => max(5, min((int) env('SESSION_LIFETIME', 720), 1440)),
 
     'expire_on_close' => true,
 

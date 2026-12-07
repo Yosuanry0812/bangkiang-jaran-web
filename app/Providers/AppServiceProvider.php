@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureExplicitLogin;
 use App\Services\DestinationSettings;
 use App\Support\MissingLangKey;
 use App\Support\WindowsProcessDriver;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Concurrency\ConcurrencyServiceProvider;
 use Illuminate\Pagination\Paginator;
@@ -38,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useTailwind();
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(8)->letters()->numbers()
+            : Password::min(8));
         // Jaring pengaman: kunci lang/ yang hanya ada di satu bahasa diterjemahkan otomatis (lihat MissingLangKey).
         Lang::handleMissingKeysUsing(fn (string $key, array $replace, ?string $locale, bool $fallback) => MissingLangKey::handle($key, $replace, $locale, $fallback));
         View::composer(['layouts.app', 'wisatawan.landing', 'wisatawan.eticket-pdf', 'wisatawan.pembayaran'], function ($view) {

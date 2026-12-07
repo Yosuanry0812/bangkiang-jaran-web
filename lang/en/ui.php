@@ -29,6 +29,7 @@ return [
     'total_in' => 'Total Check-ins: :n',
     'total_out' => 'Total Check-outs: :n',
     'notif_aria' => 'Notifications, :count new',
+    'password_for_email' => 'Only needed when changing your email.',
     'notif_loading' => 'Loading notifications…',
     'notif_count' => ':count operational notifications',
     'js_success' => 'Success',

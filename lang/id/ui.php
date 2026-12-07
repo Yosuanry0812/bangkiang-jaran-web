@@ -29,6 +29,7 @@ return [
     'total_in' => 'Jumlah Masuk: :n',
     'total_out' => 'Jumlah Keluar: :n',
     'notif_aria' => 'Notifikasi, :count pemberitahuan',
+    'password_for_email' => 'Isi hanya jika mengganti email.',
     'notif_loading' => 'Memuat pemberitahuan…',
     'notif_count' => ':count pemberitahuan operasional',
     'js_success' => 'Berhasil',

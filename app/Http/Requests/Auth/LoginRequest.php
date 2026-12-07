@@ -36,6 +36,7 @@ class LoginRequest extends FormRequest
 
         if (!Auth::attempt([$field => $login, 'password' => $this->input('password')], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->accountKey(), 900);
 
             throw ValidationException::withMessages([
                 'login' => __('flash.login_failed'),
@@ -43,17 +44,21 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->accountKey());
     }
 
     public function ensureIsNotRateLimited(): void
     {
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        // 5 kali per akun dan IP; 20 kali per akun dalam 15 menit dari IP mana pun.
+        $key = RateLimiter::tooManyAttempts($this->accountKey(), 20) ? $this->accountKey() : $this->throttleKey();
+
+        if ($key === $this->throttleKey() && !RateLimiter::tooManyAttempts($key, 5)) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = RateLimiter::availableIn($key);
 
         throw ValidationException::withMessages([
             'login' => trans('auth.throttle', [
@@ -61,6 +66,11 @@ class LoginRequest extends FormRequest
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
+    }
+
+    private function accountKey(): string
+    {
+        return 'login-akun|'.Str::transliterate(Str::lower($this->input('login')));
     }
 
     public function throttleKey(): string

@@ -22,6 +22,10 @@
                     <div><label class="admin-field" for="account-{{ $field }}">{{ $meta['label'] }}<input id="account-{{ $field }}" type="{{ $meta['type'] }}" name="{{ $field }}" value="{{ old($field, $user->{$field}) }}" autocomplete="{{ $meta['autocomplete'] }}" @if($field !== 'phone') required @endif @if(in_array($field, ['email', 'username'])) spellcheck="false" @endif @error($field) aria-invalid="true" aria-describedby="account-{{ $field }}-error" @enderror></label>
                     @error($field)<p id="account-{{ $field }}-error" class="admin-error mt-2">{{ $message }}</p>@enderror</div>
                     @endforeach
+                    @if($user->password)
+                    <div><label class="admin-field" for="account-current-password">{{ __('operations.current_password') }}<input id="account-current-password" type="password" name="current_password" autocomplete="current-password"></label>
+                    <p class="admin-note mt-2">{{ __('ui.password_for_email') }}</p>@error('current_password')<p class="admin-error mt-2">{{ $message }}</p>@enderror</div>
+                    @endif
                 </div>
                 <div class="admin-profile-actions"><button type="submit" class="admin-btn"><span class="material-symbols-outlined" aria-hidden="true">check</span>{{ __('panel.simpan_perubahan_fd33') }}</button><a href="{{ route('profile.edit') }}" class="admin-btn admin-btn--quiet">{{ __('panel.batalkan_perubahan_fe7a') }}</a></div>
             </form>

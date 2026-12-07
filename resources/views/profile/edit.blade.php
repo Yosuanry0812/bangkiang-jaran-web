@@ -169,6 +169,16 @@
                     </div>
                 </div>
 
+                @if(Auth::user()->password)
+                <div>
+                    <label for="profile-current-password" class="block font-sans text-[11px] font-semibold tracking-[0.08em] uppercase text-stone/60 mb-2">{{ __('operations.current_password') }}</label>
+                    <input id="profile-current-password" name="current_password" type="password" autocomplete="current-password"
+                           class="w-full h-11 bg-gray-50 border border-gray-200 text-ink text-[13px] rounded-xl px-4 focus:bg-white focus:border-forest/40 focus:outline-none @error('current_password') border-red-400 bg-red-50 @enderror">
+                    <p class="mt-2 text-xs text-stone">{{ __('ui.password_for_email') }}</p>
+                    @error('current_password') <p class="mt-1 text-[11px] text-red-500" role="alert">{{ $message }}</p> @enderror
+                </div>
+                @endif
+
                 {{-- Actions --}}
                 <div class="flex items-center gap-3 pt-2 border-t border-gray-100 mt-6">
                     <button type="submit"

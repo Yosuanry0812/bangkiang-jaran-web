@@ -381,7 +381,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.all.min.js" integrity="sha384-YSynQEAHJheMtXcWX0UbcX9moVoO5lqUapIunmQ0nJIYuYW3CdpHh4ckF/Loiasx" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="{{ asset('js/vendor/html5-qrcode-2.3.8.min.js') }}"></script>
 <script>
     let html5QrCode = null;

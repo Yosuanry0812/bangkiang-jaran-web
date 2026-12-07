@@ -24,6 +24,40 @@ class SecurityHardeningTest extends TestCase
         $this->assertStringContainsString('camera=(self)', $response->headers->get('Permissions-Policy'));
     }
 
+    public function test_ganti_email_wajib_password_saat_ini(): void
+    {
+        $user = User::factory()->create(['role' => 'wisatawan']);
+
+        $this->actingAs($user)->patch('/profile', ['email' => 'baru@example.test'])
+            ->assertSessionHasErrors('current_password');
+        $this->assertSame($user->email, $user->fresh()->email);
+    }
+
+    public function test_tebakan_password_dari_banyak_ip_tetap_dibatasi_per_akun(): void
+    {
+        $user = User::factory()->create(['role' => 'wisatawan']);
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+
+        for ($i = 1; $i <= 20; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => "203.0.113.{$i}"])
+                ->post('/login', ['login' => $user->email, 'password' => 'salah']);
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
+            ->post('/login', ['login' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('login');
+        $this->assertGuest();
+    }
+
+    public function test_pustaka_dari_cdn_memakai_pemeriksaan_integritas(): void
+    {
+        foreach (glob(resource_path('views/{layouts,pengelola/scan}/*.blade.php'), GLOB_BRACE) as $file) {
+            preg_match_all('~<(?:script|link)[^>]+(?:cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)[^>]*>~', file_get_contents($file), $tags);
+            foreach ($tags[0] as $tag) {
+                $this->assertStringContainsString('integrity="sha384-', $tag, basename($file));
+            }
+        }
+    }
+
     public function test_header_host_dari_klien_tidak_dipercaya(): void
     {
         $this->get('/login', ['X-Forwarded-Host' => 'penyusup.example'])

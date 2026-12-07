@@ -1,8 +1,10 @@
 <?php
 
 $accountName = env('PAYMENT_ACCOUNT_NAME');
-$trialMode = in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)
-    && filter_var(env('PAYMENT_TRIAL_MODE', true), FILTER_VALIDATE_BOOLEAN);
+// Mode uji: otomatis di local/testing, atau dinyalakan sengaja untuk demo online (PAYMENT_DEMO_MODE).
+$trialMode = filter_var(env('PAYMENT_DEMO_MODE', false), FILTER_VALIDATE_BOOLEAN)
+    || (in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)
+        && filter_var(env('PAYMENT_TRIAL_MODE', true), FILTER_VALIDATE_BOOLEAN));
 
 $methods = [
     ['id' => 'BCA', 'name' => 'Bank BCA', 'type' => 'bank', 'logo' => 'bca.jpg', 'number' => env('PAYMENT_BCA_NUMBER'), 'account_name' => $accountName],

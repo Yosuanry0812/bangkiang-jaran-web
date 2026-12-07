@@ -88,6 +88,21 @@ class VisitorRevisionTest extends TestCase
             ->assertJsonPath('approved', false);
     }
 
+    public function test_demo_mode_opens_trial_methods_only_when_explicitly_enabled(): void
+    {
+        $original = [$_ENV['APP_ENV'] ?? null, $_SERVER['APP_ENV'] ?? null];
+        $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = 'production';
+        $_ENV['PAYMENT_DEMO_MODE'] = $_SERVER['PAYMENT_DEMO_MODE'] = 'true';
+        try {
+            $configuration = require config_path('payment.php');
+            $this->assertTrue($configuration['trial_mode']);
+            $this->assertCount(6, $configuration['methods']);
+        } finally {
+            unset($_ENV['PAYMENT_DEMO_MODE'], $_SERVER['PAYMENT_DEMO_MODE']);
+            [$_ENV['APP_ENV'], $_SERVER['APP_ENV']] = $original;
+        }
+    }
+
     public function test_trial_mode_cannot_activate_accountless_methods_in_production(): void
     {
         $originalEnv = $_ENV['APP_ENV'] ?? null;
